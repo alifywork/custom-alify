@@ -324,8 +324,16 @@
 
         <div class="filter-shell">
           <aside class="filter-shell__side" aria-label="Filter options">
-            <p class="filter-shell__title">Filters</p>
-            <div class="filter-shell__field">
+        <div class="filter-shell__head">
+          <p class="filter-shell__title">Filters</p>
+          <span class="filter-shell__badge" data-filter-badge hidden>0 active</span>
+          <button class="filter-shell__toggle" type="button" data-filter-toggle aria-expanded="false" aria-controls="filterBody2">
+            <span class="filter-shell__toggle-label">Show</span>
+            <i class="ph ph-caret-down filter-shell__toggle-caret" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="filter-shell__body" id="filterBody2">
+                    <div class="filter-shell__field">
               <span class="filter-shell__label">Topic</span>
               <span class="filter-shell__select-wrap">
                 <select class="filter-shell__select" data-filter-select="blog-category" aria-label="Filter by topic">
@@ -339,14 +347,17 @@
                 <i class="ph ph-caret-down filter-shell__caret" aria-hidden="true"></i>
               </span>
             </div>
-            <div class="filter-shell__search">
+          <div class="filter-shell__search">
               <label class="blog-filters__search"> <i class="ph ph-magnifying-glass" aria-hidden="true"></i> <span class="visually-hidden">Search articles</span> <input type="search" placeholder="Search articles" autocomplete="off" data-blog-search> </label>
             </div>
-            <p class="blog-filters__count filter-shell__status" aria-live="polite" data-blog-count>9 articles</p>
-            <button class="filter-shell__reset" type="button" data-filter-reset="blog-category">
+        </div>
+        <div class="filter-shell__foot">
+          <p class="blog-filters__count filter-shell__status" aria-live="polite" data-blog-count>9 articles</p>
+          <button class="filter-shell__reset" type="button" data-filter-reset="blog-category">
               <i class="ph ph-arrows-clockwise" aria-hidden="true"></i>Reset filters
             </button>
-          </aside>
+        </div>
+      </aside>
           <div class="filter-shell__main">
 <div class="blog-grid" data-blog-grid>
           <article class="blog-card" data-blog-post data-category="design" data-search="the small interface decisions that build brand trust buttons, spacing, empty states — the details nobody mentions and everybody feels. trust is built in the small places. design systems design">

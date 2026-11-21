@@ -38,6 +38,7 @@
     initNotFoundSearch();
     initIndustrySwitcher();
     initFilterSelects();
+    initFilterShells();
     initBackToTop();
     initScrollToBottom();
     initActiveNav();
@@ -493,6 +494,91 @@
     // Keep the dropdowns honest when a chip is clicked directly or from a URL.
     document.addEventListener('click', function () { window.setTimeout(syncSelects, 0); });
     syncSelects();
+  }
+
+  /* ---------- Filter shell: active count, reset state, mobile collapse ----------
+     Every filtered page shares one aside: a header (title + "n active"), the
+     fields, and a footer (result count + reset). This keeps the badge and the
+     reset button honest whatever the page's own filter module does. */
+  function initFilterShells() {
+    var shells = document.querySelectorAll('.filter-shell__side');
+    if (!shells.length) return;
+
+    Array.prototype.forEach.call(shells, function (shell, index) {
+      var toggle = shell.querySelector('[data-filter-toggle]');
+      var badge = shell.querySelector('[data-filter-badge]');
+      var reset = shell.querySelector('[data-filter-reset], [data-filter-reset-group]');
+      var searches = shell.querySelectorAll('input[type="search"]');
+
+      if (toggle && !toggle.id) toggle.id = 'filterToggle' + index;
+
+      function activeCount() {
+        var count = 0;
+        Array.prototype.forEach.call(shell.querySelectorAll('.filter-shell__select'), function (select) {
+          if (select.value && select.value !== 'all') count += 1;
+        });
+        Array.prototype.forEach.call(searches, function (input) {
+          if (input.value.trim()) count += 1;
+        });
+        return count;
+      }
+
+      function refresh() {
+        var count = activeCount();
+        if (badge) {
+          badge.hidden = count === 0;
+          badge.textContent = count + ' active';
+        }
+        if (reset) reset.disabled = count === 0;
+        shell.classList.toggle('has-active', count > 0);
+      }
+
+      shell.addEventListener('change', refresh);
+      shell.addEventListener('input', function (event) {
+        if (event.target && event.target.type === 'search') refresh();
+      });
+
+      // Reset clears the dropdowns (existing handler) and the search box too.
+      if (reset) {
+        reset.addEventListener('click', function () {
+          Array.prototype.forEach.call(searches, function (input) {
+            if (!input.value) return;
+            input.value = '';
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+          });
+          window.setTimeout(refresh, 0);
+        });
+      }
+
+      // Mobile: closed by default, open when a filter is already applied.
+      function setOpen(open) {
+        shell.classList.toggle('is-open', open);
+        if (toggle) {
+          toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+          var label = toggle.querySelector('.filter-shell__toggle-label');
+          if (label) label.textContent = open ? 'Hide' : 'Show';
+        }
+      }
+      if (toggle) {
+        toggle.addEventListener('click', function () {
+          setOpen(!shell.classList.contains('is-open'));
+        });
+      }
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && shell.classList.contains('is-open')) {
+          setOpen(false);
+          if (toggle) toggle.focus();
+        }
+      });
+
+      // Chips are clicked from a URL or by the page module, so re-read once the
+      // dust settles and whenever the URL changes.
+      window.setTimeout(function () {
+        refresh();
+        if (activeCount() > 0) setOpen(true);
+      }, 0);
+      window.addEventListener('popstate', function () { window.setTimeout(refresh, 0); });
+    });
   }
 
   /* ---------- Portfolio: discipline filters, chip counts, load more ---------- */

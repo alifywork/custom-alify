@@ -1290,20 +1290,35 @@ h1,h2,h3,h4,h5,h6,
 .btn-pill--on-dark {border-color: rgba(255,255,255,.42); background: transparent; color: #fff; font-weight: 600;}
 .btn-pill--on-dark:hover {border-color: #fff; background: #fff; color: var(--color-primary);}
 /* Filter sidebar */
-.filter-shell {display: grid; grid-template-columns: minmax(0,268px) minmax(0,1fr); align-items: start; gap: clamp(16px,2.4vw,30px); margin-top: clamp(26px,3.2vw,40px);}
-.filter-shell__side {position: sticky; top: 96px; display: flex; flex-direction: column; gap: 16px; padding: clamp(16px,1.8vw,22px); border: 1px solid rgba(18,21,28,.09); border-radius: 18px; background: #FBFAF7;}
-.filter-shell__title {margin: 0; color: var(--color-charcoal); font: 600 .8rem var(--font-accent); letter-spacing: .1em; text-transform: uppercase;}
+/* ---------- Filter shell ----------
+   Desktop: a sticky card on the left with a header (title + active count), the
+   fields, and a footer (result count + reset). Mobile: the same card collapses
+   into a compact sticky bar that opens on tap, so the list is not pushed off
+   the first screen. */
+.filter-shell {display: grid; grid-template-columns: minmax(0,288px) minmax(0,1fr); align-items: start; gap: clamp(16px,2.4vw,30px); margin-top: clamp(26px,3.2vw,40px);}
+.filter-shell__side {position: sticky; top: 82px; display: flex; flex-direction: column; overflow: hidden; border: 1px solid rgba(18,21,28,.1); border-radius: 18px; background: #FBFAF7; box-shadow: 0 1px 0 rgba(18,21,28,.02);}
+.filter-shell__head {display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid rgba(18,21,28,.08);}
+.filter-shell__title {margin: 0; flex: 1 1 auto; color: var(--color-charcoal); font: 600 .78rem var(--font-accent); letter-spacing: .12em; text-transform: uppercase;}
+.filter-shell__badge {display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 99px; background: rgba(15,138,115,.1); color: var(--color-teal-deep); font: 600 .6rem var(--font-accent); letter-spacing: .04em; white-space: nowrap;}
+.filter-shell__badge[hidden] {display: none;}
+.filter-shell__toggle {display: none; align-items: center; gap: 6px; margin-left: auto; padding: 8px 12px; border: 1px solid rgba(18,21,28,.14); border-radius: 99px; background: #fff; color: var(--color-charcoal); font: 600 .68rem var(--font-accent); cursor: pointer;}
+.filter-shell__toggle:focus-visible {outline: 2px solid var(--color-primary); outline-offset: 2px;}
+.filter-shell__toggle-caret {transition: transform .24s ease;}
+.filter-shell__side.is-open .filter-shell__toggle-caret {transform: rotate(180deg);}
+.filter-shell__body {display: flex; flex-direction: column; gap: 15px; padding: 16px 18px 18px;}
 .filter-shell__field {display: flex; flex-direction: column; gap: 7px; margin: 0;}
 .filter-shell__label {color: rgba(18,21,28,.45); font: 600 .58rem var(--font-accent); letter-spacing: .16em; text-transform: uppercase;}
 .filter-shell__select-wrap {position: relative; display: block;}
-.filter-shell__select {width: 100%; appearance: none; -webkit-appearance: none; padding: 11px 38px 11px 13px; border: 1px solid rgba(18,21,28,.14); border-radius: 12px; background: #FBFAF7; color: var(--color-charcoal); font: 600 .8rem var(--font-accent); cursor: pointer; transition: border-color .22s ease, background-color .22s ease;}
+.filter-shell__select {width: 100%; min-height: 46px; appearance: none; -webkit-appearance: none; padding: 11px 38px 11px 13px; border: 1px solid rgba(18,21,28,.14); border-radius: 12px; background: #fff; color: var(--color-charcoal); font: 600 .8rem var(--font-accent); cursor: pointer; transition: border-color .22s ease, background-color .22s ease;}
 .filter-shell__select:hover {border-color: rgba(15,138,115,.4);}
 .filter-shell__select:focus-visible {outline: 2px solid var(--color-primary); outline-offset: 2px;}
 .filter-shell__caret {position: absolute; top: 50%; right: 13px; color: var(--color-muted); font-size: .8rem; transform: translateY(-50%); pointer-events: none;}
-.filter-shell__status {margin: 0; color: var(--color-muted); font: 600 .66rem var(--font-accent); letter-spacing: .02em;}
-.filter-shell__reset {display: inline-flex; align-self: flex-start; align-items: center; gap: 7px; padding: 8px 14px; border: 1px solid rgba(18,21,28,.14); border-radius: 99px; background: none; color: var(--color-muted); font: 600 .68rem var(--font-accent); cursor: pointer; transition: border-color .22s ease, color .22s ease;}
-.filter-shell__reset:hover {border-color: var(--color-primary); color: var(--color-primary);}
+.filter-shell__foot {display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 18px; border-top: 1px solid rgba(18,21,28,.08); background: #F5F2EC;}
+.filter-shell__status {margin: 0; color: rgba(18,21,28,.55); font: 600 .64rem var(--font-accent); letter-spacing: .02em;}
+.filter-shell__reset {display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border: 1px solid rgba(18,21,28,.16); border-radius: 99px; background: #fff; color: var(--color-charcoal); font: 600 .66rem var(--font-accent); cursor: pointer; transition: border-color .22s ease, color .22s ease, opacity .22s ease;}
+.filter-shell__reset:hover:not([disabled]) {border-color: var(--color-primary); color: var(--color-primary);}
 .filter-shell__reset:focus-visible {outline: 2px solid var(--color-primary); outline-offset: 2px;}
+.filter-shell__reset[disabled] {border-color: rgba(18,21,28,.1); color: rgba(18,21,28,.3); cursor: default;}
 .filter-shell__main {min-width: 0;}
 .filter-shell__chips {display: none !important;}
 .filter-shell__search {display: flex;}
@@ -1311,8 +1326,25 @@ h1,h2,h3,h4,h5,h6,
 .filter-browser {padding-block: clamp(52px,6.4vw,88px) clamp(52px,6.4vw,88px); background: #fff;}
 
 @media (max-width: 991.98px) {
-.filter-shell {grid-template-columns: minmax(0,1fr);}
-.filter-shell__side {position: static;}
+  .filter-shell {grid-template-columns: minmax(0,1fr); gap: 16px; margin-top: 20px;}
+  /* The card becomes a bar: tap the header to open the fields, and it stays
+     reachable while scrolling the results. */
+  .filter-shell__side {position: sticky; top: 66px; z-index: 6; border-radius: 14px;}
+  .filter-shell__head {padding: 10px 14px;}
+  .filter-shell__toggle {display: inline-flex;}
+  .filter-shell__body {display: none; padding: 14px;}
+  .filter-shell__side.is-open .filter-shell__body {display: flex;}
+  .filter-shell__foot {padding: 10px 14px;}
+  .filter-shell__side:not(.is-open) .filter-shell__foot {display: none;}
+}
+
+@media (max-width: 575.98px) {
+  .filter-shell__side {top: 62px;}
+  .filter-shell__head {gap: 8px; padding: 9px 12px;}
+  .filter-shell__title {font-size: .7rem;}
+  .filter-shell__foot {gap: 8px; padding: 9px 12px;}
+  .filter-shell__status {font-size: .6rem;}
+  .filter-shell__reset {padding: 6px 11px; font-size: .62rem;}
 }
 
 /* Plain pills inside two-button action rows keep the same rhythm as arrow CTAs. */

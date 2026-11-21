@@ -297,8 +297,16 @@
         </div>
     <div class="filter-shell">
       <aside class="filter-shell__side" aria-label="Filter options">
-        <p class="filter-shell__title">Filters</p>
-            <div class="filter-shell__field">
+        <div class="filter-shell__head">
+          <p class="filter-shell__title">Filters</p>
+          <span class="filter-shell__badge" data-filter-badge hidden>0 active</span>
+          <button class="filter-shell__toggle" type="button" data-filter-toggle aria-expanded="false" aria-controls="filterBody1">
+            <span class="filter-shell__toggle-label">Show</span>
+            <i class="ph ph-caret-down filter-shell__toggle-caret" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="filter-shell__body" id="filterBody1">
+                    <div class="filter-shell__field">
               <span class="filter-shell__label">Discipline</span>
               <span class="filter-shell__select-wrap">
                 <select class="filter-shell__select" data-filter-select="portfolio-filter" aria-label="Filter projects by discipline">
@@ -311,10 +319,13 @@
                 <i class="ph ph-caret-down filter-shell__caret" aria-hidden="true"></i>
               </span>
             </div>
-        <p class="blog-filters__count filter-shell__status" data-portfolio-status aria-live="polite"></p>
-        <button class="filter-shell__reset" type="button" data-filter-reset="portfolio-filter">
+        </div>
+        <div class="filter-shell__foot">
+          <p class="blog-filters__count filter-shell__status" data-portfolio-status aria-live="polite"></p>
+          <button class="filter-shell__reset" type="button" data-filter-reset="portfolio-filter">
           <i class="ph ph-arrows-clockwise" aria-hidden="true"></i>Reset filters
         </button>
+        </div>
       </aside>
       <div class="filter-shell__main">
 <div class="work-grid__inner project-cards" data-portfolio-grid data-per-batch="6">

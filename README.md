@@ -35,6 +35,10 @@ Everything is local (no build step). Open `index.html` or run `python3 -m http.s
 * `variables.css`, `fonts.css`, `utility.css`, `buttons.css`, `arrow-buttons.css` — tokens and primitives.
 * `style.css` — header, footer shell, drawers; `nav-menus.css` — desktop dropdowns + mobile accordion.
 * `advanced-pages.css` — shared page blocks (home, about, industries, filter shell, global refinements). Loaded everywhere.
+  The filter shell (`initFilterShells` in main.js) is one component on portfolio, blog, case studies, FAQs and
+  testimonials: a sticky card (head = title + `n active` badge, body = dropdowns/search, foot = result count +
+  reset). Reset disables itself when nothing is applied; below 992px the card collapses into a sticky bar
+  (`Show`/`Hide`) so the results start on the first screen.
 * `advanced-pages-editorial.css` — blog, article, journal, FAQ directory, testimonials.
 * `advanced-pages-work.css` — portfolio, work cards, case studies, project galleries.
 * `advanced-pages-services.css` — service templates, journey, process, pricing, quote/call/contact flows.
@@ -62,6 +66,7 @@ Page-specific behaviour lives in `assets/js/modules/` and is only loaded where i
 | `forms-flow.js` | get-a-quote, book-a-call | `data-quote-wizard`, `data-call-calendar` |
 | `editorial.js` | blog, single-blog-post, faq, testimonials | `data-blog-archive`, `data-faq-directory`, `data-review-archive`, article TOC/share |
 | `work-grid.js` | portfolio, case-studies, single-project, single-case-study, testimonials | `data-portfolio-grid`, `data-case-filters`, `data-gallery`, `data-video-modal` |
+| `initFilterShells()` (main.js) | every filtered page | `data-filter-toggle`, `data-filter-badge`, `[data-filter-reset]` / `[data-filter-reset-group]` |
 | `sliders.js` | home, about, services, portfolio, project, industries | `data-service-slider`, `data-case-highlight`, `data-testimonial-track`, `data-featured-project` (hover image pan) |
 | `smooth-scroll.js` | every page | GSAP eased wheel scrolling + `ScrollToPlugin` anchor links (`offsetY: 80`). Touch, reduced motion and inner scroll areas keep native behaviour |
 | `service-detail.js` | `templates/single-service.html` | `?service=` personalisation |
