@@ -35,10 +35,16 @@ Everything is local (no build step). Open `index.html` or run `python3 -m http.s
 * `variables.css`, `fonts.css`, `utility.css`, `buttons.css`, `arrow-buttons.css` — tokens and primitives.
 * `style.css` — header, footer shell, drawers; `nav-menus.css` — desktop dropdowns + mobile accordion.
 * `advanced-pages.css` — shared page blocks (home, about, industries, filter shell, global refinements). Loaded everywhere.
-  The filter shell (`initFilterShells` in main.js) is one component on portfolio, blog, case studies, FAQs and
-  testimonials: a sticky card (head = title + `n active` badge, body = dropdowns/search, foot = result count +
-  reset). Reset disables itself when nothing is applied; below 992px the card collapses into a sticky bar
-  (`Show`/`Hide`) so the results start on the first screen.
+  The filter shell (`initFilterShells` + `initFilterMenus` in main.js) is one component on portfolio, blog,
+  case studies, FAQs and testimonials: a sticky white panel (head = title + `n active` badge, body = filter
+  buttons, active pills and search, foot = result count + reset). Reset disables itself when nothing is applied;
+  below 992px the panel collapses into a sticky bar (`Show`/`Hide`) so the results start on the first screen.
+
+  Each filter is a `<button>` + custom listbox (`role="listbox"`, arrow/Home/End/Enter/Esc keys, click-outside,
+  one open at a time) built from the page's own `<select>`. The select stays in the DOM as the data source and
+  keeps firing `change`, so the page modules do not change; it is hidden from layout and the accessibility tree
+  once enhanced, and stays visible as a normal dropdown if scripts fail. Active filters render as removable
+  pills (dropdowns and search), which set the select back to `all` or clear the input.
 * `advanced-pages-editorial.css` — blog, article, journal, FAQ directory, testimonials.
 * `advanced-pages-work.css` — portfolio, work cards, case studies, project galleries.
 * `advanced-pages-services.css` — service templates, journey, process, pricing, quote/call/contact flows.

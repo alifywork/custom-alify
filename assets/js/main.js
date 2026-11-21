@@ -39,6 +39,7 @@
     initIndustrySwitcher();
     initFilterSelects();
     initFilterShells();
+    initFilterMenus();
     initBackToTop();
     initScrollToBottom();
     initActiveNav();
@@ -494,6 +495,227 @@
     // Keep the dropdowns honest when a chip is clicked directly or from a URL.
     document.addEventListener('click', function () { window.setTimeout(syncSelects, 0); });
     syncSelects();
+  }
+
+  /* ---------- Filter menus: custom listbox instead of the native select ----------
+     The <select> stays in the DOM (the page modules listen to its change event)
+     but it is replaced visually by a button + listbox. Options are read from
+     the select, so the HTML keeps one source of truth. Active filters also
+     appear as removable pills. */
+  function initFilterMenus() {
+    var fields = document.querySelectorAll('.filter-shell__field');
+    if (!fields.length) return;
+
+    function closeAll(except) {
+      document.querySelectorAll('.filter-field__trigger[aria-expanded="true"]').forEach(function (btn) {
+        if (except && btn === except) return;
+        btn.setAttribute('aria-expanded', 'false');
+        var menu = document.getElementById(btn.getAttribute('aria-controls'));
+        if (menu) menu.hidden = true;
+      });
+    }
+
+    Array.prototype.forEach.call(fields, function (field, fieldIndex) {
+      var select = field.querySelector('select[data-filter-select]');
+      if (!select) return;
+      var label = field.querySelector('.filter-shell__label');
+      var labelText = label ? label.textContent.trim() : 'Filter';
+
+      // The native control becomes the hidden data source: out of the tab order,
+      // out of the accessibility tree, and out of the layout (the button is the
+      // control people see and hear).
+      select.classList.add('filter-select--native');
+      select.setAttribute('tabindex', '-1');
+      var nativeWrap = select.closest('.filter-shell__select-wrap');
+      if (nativeWrap) { nativeWrap.hidden = true; nativeWrap.setAttribute('aria-hidden', 'true'); }
+      var oldCaret = field.querySelector('.filter-shell__caret');
+      if (oldCaret) oldCaret.hidden = true;
+
+      var trigger = document.createElement('button');
+      trigger.type = 'button';
+      trigger.className = 'filter-field__trigger';
+      trigger.id = 'filterTrigger' + fieldIndex;
+      trigger.setAttribute('aria-haspopup', 'listbox');
+      trigger.setAttribute('aria-expanded', 'false');
+      trigger.setAttribute('aria-label', labelText);
+      trigger.innerHTML = '<span class="filter-field__value"></span>' +
+        '<i class="ph ph-caret-down filter-field__caret" aria-hidden="true"></i>';
+
+      var menu = document.createElement('ul');
+      menu.className = 'filter-field__menu';
+      menu.id = 'filterMenu' + fieldIndex;
+      menu.setAttribute('role', 'listbox');
+      menu.setAttribute('aria-labelledby', trigger.id);
+      menu.hidden = true;
+      trigger.setAttribute('aria-controls', menu.id);
+
+      Array.prototype.forEach.call(select.options, function (option) {
+        var li = document.createElement('li');
+        li.className = 'filter-field__option';
+        li.setAttribute('role', 'option');
+        li.setAttribute('tabindex', '-1');
+        li.setAttribute('data-value', option.value);
+        li.innerHTML = '<span>' + option.textContent + '</span>' +
+          '<i class="ph ph-check" aria-hidden="true"></i>';
+        li.setAttribute('aria-selected', option.selected ? 'true' : 'false');
+        li.classList.toggle('is-selected', option.selected);
+        menu.appendChild(li);
+      });
+
+      var wrap = document.createElement('div');
+      wrap.className = 'filter-field';
+      wrap.appendChild(trigger);
+      wrap.appendChild(menu);
+      field.appendChild(wrap);
+
+      var valueEl = trigger.querySelector('.filter-field__value');
+
+      function sync() {
+        var selected = select.options[select.selectedIndex] || select.options[0];
+        var isDefault = !selected || selected.value === 'all';
+        valueEl.textContent = selected ? selected.textContent : '';
+        valueEl.classList.toggle('is-default', isDefault);
+        trigger.classList.toggle('has-value', !isDefault);
+        trigger.setAttribute('aria-label', labelText + ': ' + (selected ? selected.textContent : ''));
+        Array.prototype.forEach.call(menu.children, function (li) {
+          var on = li.getAttribute('data-value') === selected.value;
+          li.classList.toggle('is-selected', on);
+          li.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+      }
+
+      function open() {
+        closeAll(trigger);
+        menu.hidden = false;
+        trigger.setAttribute('aria-expanded', 'true');
+        var current = menu.querySelector('.is-selected') || menu.firstElementChild;
+        if (current) { current.classList.add('is-focus'); current.focus(); }
+      }
+
+      function close(focusTrigger) {
+        menu.hidden = true;
+        trigger.setAttribute('aria-expanded', 'false');
+        Array.prototype.forEach.call(menu.children, function (li) { li.classList.remove('is-focus'); });
+        if (focusTrigger) trigger.focus();
+      }
+
+      function choose(value) {
+        select.value = value;
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+        sync();
+        close(true);
+      }
+
+      trigger.addEventListener('click', function () {
+        if (menu.hidden) open(); else close(false);
+      });
+
+      trigger.addEventListener('keydown', function (event) {
+        if (event.key === 'ArrowDown' || event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          open();
+        }
+      });
+
+      menu.addEventListener('click', function (event) {
+        var option = event.target.closest('.filter-field__option');
+        if (option) choose(option.getAttribute('data-value'));
+      });
+
+      menu.addEventListener('keydown', function (event) {
+        var options = Array.prototype.slice.call(menu.children);
+        var index = options.indexOf(document.activeElement);
+        var next = null;
+        if (event.key === 'ArrowDown') next = index + 1;
+        if (event.key === 'ArrowUp') next = index - 1;
+        if (event.key === 'Home') next = 0;
+        if (event.key === 'End') next = options.length - 1;
+        if (event.key === 'Escape') { event.preventDefault(); close(true); return; }
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          if (options[index]) choose(options[index].getAttribute('data-value'));
+          return;
+        }
+        if (next === null) return;
+        event.preventDefault();
+        var target = options[(next + options.length) % options.length];
+        if (!target) return;
+        options.forEach(function (li) { li.classList.remove('is-focus'); });
+        target.classList.add('is-focus');
+        target.focus();
+      });
+
+      menu.addEventListener('focusout', function () {
+        window.setTimeout(function () {
+          if (!wrap.contains(document.activeElement)) close(false);
+        }, 0);
+      });
+
+      select.addEventListener('change', sync);
+      sync();
+    });
+
+    document.addEventListener('click', function (event) {
+      if (!event.target.closest('.filter-field')) closeAll(null);
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') closeAll(null);
+    });
+
+    /* Active filters as removable pills, inside the panel body. */
+    Array.prototype.forEach.call(document.querySelectorAll('.filter-shell__side'), function (shell) {
+      var body = shell.querySelector('.filter-shell__body');
+      if (!body) return;
+      var pills = document.createElement('div');
+      pills.className = 'filter-pills';
+      pills.setAttribute('data-filter-pills', '');
+      body.insertBefore(pills, body.firstChild);
+
+      function render() {
+        pills.textContent = '';
+        var any = false;
+
+        shell.querySelectorAll('select[data-filter-select]').forEach(function (select) {
+          var option = select.options[select.selectedIndex];
+          if (!option || option.value === 'all') return;
+          any = true;
+          var pill = document.createElement('button');
+          pill.type = 'button';
+          pill.className = 'filter-pill';
+          pill.setAttribute('aria-label', 'Remove filter ' + option.textContent);
+          pill.innerHTML = '<span>' + option.textContent + '</span><i class="ph ph-x" aria-hidden="true"></i>';
+          pill.addEventListener('click', function () {
+            select.value = 'all';
+            select.dispatchEvent(new Event('change', { bubbles: true }));
+          });
+          pills.appendChild(pill);
+        });
+
+        shell.querySelectorAll('input[type="search"]').forEach(function (input) {
+          var term = input.value.trim();
+          if (!term) return;
+          any = true;
+          var pill = document.createElement('button');
+          pill.type = 'button';
+          pill.className = 'filter-pill';
+          pill.setAttribute('aria-label', 'Clear search for ' + term);
+          pill.innerHTML = '<span>&ldquo;' + term + '&rdquo;</span><i class="ph ph-x" aria-hidden="true"></i>';
+          pill.addEventListener('click', function () {
+            input.value = '';
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+          });
+          pills.appendChild(pill);
+        });
+
+        pills.classList.toggle('is-empty', !any);
+      }
+
+      shell.addEventListener('change', render);
+      shell.addEventListener('input', render);
+      var resetBtn = shell.querySelector('[data-filter-reset], [data-filter-reset-group]');
+      if (resetBtn) resetBtn.addEventListener('click', function () { window.setTimeout(render, 0); });
+      render();
+    });
   }
 
   /* ---------- Filter shell: active count, reset state, mobile collapse ----------
