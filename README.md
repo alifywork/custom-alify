@@ -36,9 +36,10 @@ Everything is local (no build step). Open `index.html` or run `python3 -m http.s
 * `style.css` — header, footer shell, drawers; `nav-menus.css` — desktop dropdowns + mobile accordion.
 * `advanced-pages.css` — shared page blocks (home, about, industries, filter shell, global refinements). Loaded everywhere.
   The filter shell (`initFilterShells` + `initFilterMenus` in main.js) is one component on portfolio, blog,
-  case studies, FAQs and testimonials: a sticky white panel (head = title + `n active` badge, body = filter
-  buttons, active pills and search, foot = result count + reset). Reset disables itself when nothing is applied;
-  below 992px the panel collapses into a sticky bar (`Show`/`Hide`) so the results start on the first screen.
+  case studies, FAQs and testimonials. On desktop it is a horizontal sticky bar above the results — title +
+  `n active` badge, then the filter buttons and search inline, the result count and reset pushed to the right,
+  and active filters on a second row as removable pills. Below 992px the same bar stacks and collapses
+  (`Show`/`Hide`) so the results start on the first screen. Reset disables itself when nothing is applied.
 
   Each filter is a `<button>` + custom listbox (`role="listbox"`, arrow/Home/End/Enter/Esc keys, click-outside,
   one open at a time) built from the page's own `<select>`. The select stays in the DOM as the data source and
