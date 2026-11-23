@@ -9,7 +9,7 @@ Everything is local (no build step). Open `index.html` or run `python3 -m http.s
 | Page | Notes |
 | --- | --- |
 | `index.html` | Home: hero, clients, 9 services, about, projects, process, industries, why Alify, case highlight, testimonials, pricing, journal, FAQ |
-| `about-us.html` | Story, pillars, stats, team, working style, reach, tools, testimonials |
+| `about-us.html` | Story (milestones in their own full-width row), pillars, stats, team, working style, reach, tools, testimonials |
 | `services.html` | 9-service catalogue (homepage cards), journey, industries, pricing, FAQ |
 | `web-development.html` | Flagship web development service (bespoke copy) |
 | `service-wordpress.html`, `service-shopify.html`, `service-ui-ux.html`, `service-seo.html`, `service-digital-marketing.html`, `service-content-writing.html`, `service-logo-designing.html`, `service-ai-automation.html` | Static service detail pages (one per catalogue service) |
