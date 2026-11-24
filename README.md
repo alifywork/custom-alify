@@ -91,6 +91,10 @@ footer CTA heading in a masked `.word-reveal` span, then lifts each word into pl
 only happens in JS — with scripts disabled, or inside a hidden panel (`offsetParent === null`), the
 heading stays plain text. `data-no-word` opts a heading out.
 
+Both initialisers bail out silently when `gsap` is missing, so **every page must load
+`gsap.min.js` + `ScrollTrigger.min.js` + `ScrollToPlugin.min.js` before `main.js`** — including the six
+industry detail pages. Quick check: `node anim2.js <page>.html` should report `sections covered: N of N`.
+
 Headings with word markup are skipped by the section timeline (and by the hero timeline), so the two
 effects never fight. `.word-reveal` uses a `padding-bottom` / negative `margin-bottom` pair so the mask
 does not clip descenders.
